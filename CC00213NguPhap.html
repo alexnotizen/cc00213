@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BÀI 13 – NGỮ PHÁP - Flashcard</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial,"Microsoft YaHei",sans-serif;
+  background:#fdfbf7;
+  display:flex; justify-content:center; color:#202124;
+}
+.app{width:min(860px,96vw); padding:30px 0 40px}
+h1{text-align:center;margin:0 0 15px;font-size:38.4px; font-weight: bold; color: #1e293b;}
+.progress{text-align:center;font-size:21.6px;color:#475569;margin-bottom:20px; font-weight: bold;}
+.card-wrap{perspective:1200px; cursor:pointer}
+.card{
+  width:100%; height:592px; position:relative; transform-style:preserve-3d;
+  transition:transform .55s ease;
+}
+.card.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:24px; background:white; box-shadow:0 15px 45px rgba(0,0,0,.15);
+  display:flex; flex-direction:column; padding:36px; border:3px solid #eee; overflow-y:auto;
+}
+.front{justify-content:flex-start; align-items:flex-start; text-align:left}
+.back{transform:rotateY(180deg); text-align:left; align-items:flex-start; justify-content:flex-start; padding-top:40px;}
+
+/* Hệ thống Highlight và Màu sắc phân cấp mặt trước */
+.formula-box {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-left: 5px solid #2563eb;
+  border-top: 1px solid #bfdbfe;
+  border-right: 1px solid #bfdbfe;
+  border-bottom: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-weight: bold;
+  padding: 10px 16px;
+  border-radius: 10px;
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.08);
+}
+
+.hl-mark {
+  background-color: #fef08a;
+  color: #713f12;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border-bottom: 2px solid #eab308;
+}
+
+.zh-inline {
+  color: #1d4ed8;
+  font-weight: bold;
+  background-color: #f1f5f9;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+}
+
+.kw-teal {
+  color: #0f766e;
+  font-weight: bold;
+}
+
+.kw-indigo {
+  color: #4338ca;
+  font-weight: bold;
+}
+
+.note-box {
+  background-color: #fffbeb;
+  border-left: 4px solid #f59e0b;
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  margin-top: 6px;
+}
+
+/* Tiêu đề & Pinyin mặt trước */
+.zh-front { font-size: 2.16em; font-weight: bold; margin-bottom: 4px; line-height: 1.3; color: #dc2626; text-align: center; width: 100%; }
+.pinyin{
+  font-size:1.68em;
+  color:#64748b;
+  margin-bottom:14px;
+  font-weight:bold;
+  text-align:center;
+  width:100%;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed #e2e8f0;
+}
+
+/* Mặt sau */
+.zh-back { color: #2563eb; font-weight: bold; font-size: 1.74em; line-height: 1.2; display: inline-block; margin-top: 8px; margin-bottom: 2px; }
+.pinyin-back { color: #666666; font-weight: bold; font-size: 1.2em; display: block; margin: 2px 0; }
+.vi-back { font-size: 1.2em; color: #333; display: block; margin-bottom: 10px; }
+
+.desc-front { font-size: 1.36em; color: #334155; margin: 4px 0; text-align: left; width: 100%; line-height: 1.55; }
+.desc{font-size: 1.38em; color: #333; margin: 0; text-align: left; width: 100%; line-height: 1.45;}
+
+.controls{display:flex;gap:20px;justify-content:center;margin-top:30px}
+button{
+  border:0;border-radius:20px;padding:20px 35px;font-size:26.4px;
+  cursor:pointer;background:#e9eef7;color:#233044; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,.1);
+}
+button.primary{background:#2563eb;color:white}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <h1 id="title">BÀI 13 – NGỮ PHÁP</h1>
+  <div class="progress" id="progress"></div>
+
+  <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+    <div class="card" id="card">
+      <div class="face front" id="frontFace"></div>
+      <div class="face back" id="backFace"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="event.stopPropagation();prevCard()">← TRƯỚC</button>
+    <button class="primary" onclick="event.stopPropagation();flipCard()">LẬT THẺ</button>
+    <button onclick="event.stopPropagation();nextCard()">TIẾP →</button>
+  </div>
+</div>
+
+<script>
+const cards = [
+  {
+    f: "<div class='zh-front'>CÓ… RỒI</div>" +
+       "<div class='zh-front'>... 過</div>" +
+       "<div class='pinyin'>... guò</div>" +
+       "<div class='desc-front'>" +
+       "Chỉ <span class='hl-mark'>hành động đã hoàn thành</span> (khác với <span class='zh-inline'>過</span> chỉ kinh nghiệm ở Bài 3)" +
+       "<div class='formula-box'>Chủ ngữ + Động từ + 過 (+ Tân ngữ) + 了</div>" +
+       "Thể hiện rằng một việc gì đó đã được làm xong rồi.<br>" +
+       "<div class='note-box'>" +
+       "Mặc dù <span class='zh-inline'>完</span> (xong), <span class='zh-inline'>好</span> (xong) và <span class='zh-inline'>過</span> đều nói về việc đã hoàn thành, nhưng <span class='zh-inline'>過</span> mang ẩn ý là <span class='hl-mark'>việc này đã làm rồi, không cần phải làm lại nữa</span>. Vì vậy, nó thường được dùng để <span class='kw-indigo'>từ chối một lời đề nghị</span>.<br>" +
+       "• <span class='kw-teal'>Phủ định:</span> <span class='zh-inline'>還沒</span><br>" +
+       "• <span class='kw-teal'>Nghi vấn:</span> <span class='kw-indigo'>Chủ ngữ + Động từ + 過 (+ Tân ngữ) + 了嗎</span>?" +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>要不要喝咖啡？</span><br><span class='pinyin-back'>Yào bù yào hē kāfēi?</span><span class='vi-back'>(Có muốn uống cà phê không?)</span>" +
+       "<span class='zh-back'>我剛剛喝過（咖啡）了。</span><br><span class='pinyin-back'>Wǒ gānggāng hē guò (kāfēi) le.</span><span class='vi-back'>(Tôi vừa uống (cà phê) rồi.)</span>" +
+       "<span class='zh-back'>快考試了，趕快去看書。</span><br><span class='pinyin-back'>Kuài kǎoshì le, gǎnkuài qù kànshū.</span><span class='vi-back'>(Sắp thi rồi, mau đi đọc sách đi.)</span>" +
+       "<span class='zh-back'>我已經看過（書）了。</span><br><span class='pinyin-back'>Wǒ yǐjīng kàn guò (shū) le.</span><span class='vi-back'>(Tôi đã đọc (sách) rồi.)</span>" +
+       "<span class='zh-back'>你感冒了，要不要我陪你去醫院？</span><br><span class='pinyin-back'>Nǐ gǎnmào le, yào bù yào wǒ péi nǐ qù yīyuàn?</span><span class='vi-back'>(Cậu bị cảm rồi, có cần tớ đi bệnh viện với không?)</span>" +
+       "<span class='zh-back'>不用了，我已經去過（醫院）了。</span><br><span class='pinyin-back'>bùyòng le, wǒ yǐjīng qù guò (yīyuàn) le.</span><span class='vi-back'>(Không cần đâu, tớ đã đi (bệnh viện) rồi.)</span>" +
+       "<span class='zh-back'>這個月他還沒付過房租。</span><br><span class='pinyin-back'>Zhège yuè tā hái méi fù guò fángzū.</span><span class='vi-back'>(Tháng này anh ấy vẫn chưa đóng tiền nhà.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>… ĐI</div>" +
+       "<div class='zh-front'>…走</div>" +
+       "<div class='pinyin'>... zǒu</div>" +
+       "<div class='desc-front'>" +
+       "<span class='kw-indigo'>Bổ ngữ</span>, diễn tả <span class='hl-mark'>sự vật bị tác động bởi hành động đó và rời khỏi vị trí ban đầu (xa người nói)</span>.<br>" +
+       "Tân ngữ (đồ vật) thường được đặt trước để nhấn mạnh, nên câu thường dùng dạng chữ <span class='zh-inline'>把</span> (đem... đi) hoặc chữ <span class='zh-inline'>被</span> (bị...)" +
+       "<div class='formula-box'>Chủ ngữ + 把 + Tân ngữ + Động từ + 走 (+ 了)</div>" +
+       "<div class='formula-box'>被: Tân ngữ + 被 + Người thực hiện + Động từ + 走 (+ 了)</div>" +
+       "<span class='kw-teal'>Các động từ thường đi với <span class='zh-inline'>走</span>:</span> <span class='zh-inline'>拿</span> (cầm), <span class='zh-inline'>搬</span> (chuyển), <span class='zh-inline'>推</span> (đẩy), <span class='zh-inline'>騎</span> (cưỡi/lái xe), <span class='zh-inline'>借</span> (mượn), <span class='zh-inline'>買</span> (mua), <span class='zh-inline'>帶</span> (mang), <span class='zh-inline'>選</span> (chọn), <span class='zh-inline'>送</span> (tặng/đưa), <span class='zh-inline'>偷</span> (trộm), <span class='zh-inline'>提</span> (rút tiền), <span class='zh-inline'>罵</span> (mắng đuổi đi).<br>" +
+       "<div class='note-box'>" +
+       "<span class='kw-indigo'>Dạng khả năng:</span> <span class='hl-mark'>得/不</span>" +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>請你把門口的那些東西推走。</span><br><span class='pinyin-back'>Qǐng nǐ bǎ ménkǒu de nàxiē dōngxi tuī zǒu.</span><span class='vi-back'>(Xin cậu đẩy đống đồ ở cửa đi chỗ khác.)</span>" +
+       "<span class='zh-back'>我的手機被誰拿走了？</span><br><span class='pinyin-back'>Wǒ de shǒujī bèi shéi ná zǒu le?</span><span class='vi-back'>(Điện thoại của tôi bị ai lấy mất rồi?)</span>" +
+       "<span class='zh-back'>剛剛李先生一生氣，就把白小姐罵走了。</span><br><span class='pinyin-back'>Gānggāng Lǐ xiānsheng yì shēngqì, jiù bǎ Bái xiǎojiě mà zǒu le.</span><span class='vi-back'>(Vừa nãy ông Lý nổi giận, mắng cô Bạch bỏ đi luôn.)</span>" +
+       "<span class='zh-back'>這些桌子、椅子太多了，我一個人搬不走。</span><br><span class='pinyin-back'>Zhèxiē zhuōzi, yǐzi tài duō le, wǒ yí gè rén bān bù zǒu.</span><span class='vi-back'>(Bàn ghế này nhiều quá, tôi một mình không khiêng đi nổi.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>BẢO, SAI</div>" +
+       "<div class='zh-front'>叫</div>" +
+       "<div class='pinyin'>jiào</div>" +
+       "<div class='desc-front'>" +
+       "<div class='formula-box'>A 叫 B + Làm gì đó</div>" +
+       "Diễn tả <span class='hl-mark'>A yêu cầu, sai khiến B làm một việc gì đó</span>.<br>" +
+       "So với <span class='zh-inline'>請</span> (mời, xin, nhờ), <span class='zh-inline'>叫</span> mang sắc thái <span class='kw-indigo'>mệnh lệnh, ép buộc mạnh hơn</span>.<br>" +
+       "<div class='note-box'>" +
+       "<span class='kw-teal'>Phủ định:</span> <span class='zh-inline'>別叫</span> (đừng bảo), <span class='zh-inline'>沒叫</span> (đã không bảo), <span class='zh-inline'>不叫...</span> (Không bảo...)" +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>媽媽叫我把包水餃的材料準備好。</span><br><span class='pinyin-back'>Māma jiào wǒ bǎ bāo shuǐjiǎo de cáiliào zhǔnbèi hǎo.</span><span class='vi-back'>(Mẹ bảo tôi chuẩn bị nguyên liệu gói sủi cảo.)</span>" +
+       "<span class='zh-back'>醫生叫我多休息。</span><br><span class='pinyin-back'>Yīshēng jiào wǒ duō xiūxi.</span><span class='vi-back'>(Bác sĩ bảo tôi nghỉ ngơi nhiều.)</span>" +
+       "<span class='zh-back'>男朋友叫小美騎車騎慢一點。</span><br><span class='pinyin-back'>Nánpéngyǒu jiào Xiǎoměi qíchē qí màn yìdiǎn.</span><span class='vi-back'>(Bạn trai bảo Tiểu Mỹ đi xe chậm một chút.)</span>" +
+       "<span class='zh-back'>老師沒叫你出去，你怎麼自己跑出去了？</span><br><span class='pinyin-back'>Lǎoshī méi jiào nǐ chūqù, nǐ zěnme zìjǐ pǎo chūqù le?</span><span class='vi-back'>(Cô giáo đâu có bảo em ra ngoài, sao em tự chạy ra thế?)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>ĐỪNG… NỮA</div>" +
+       "<div class='zh-front'>別再...了</div>" +
+       "<div class='pinyin'>bié zài... le</div>" +
+       "<div class='desc-front'>" +
+       "Dùng để <span class='hl-mark'>khuyên bảo, yêu cầu hoặc ra lệnh cho ai đó dừng ngay một việc đang làm</span>. Chủ ngữ thường được lược bỏ.<br>" +
+       "<div class='note-box'>" +
+       "<span class='kw-teal'>Phân biệt:</span><br>" +
+       "• <span class='zh-inline'>別再...了</span> là <span class='kw-indigo'>lời khuyên/ra lệnh</span>.<br>" +
+       "• <span class='zh-inline'>不再...了</span> là <span class='kw-indigo'>tự bản thân mình không làm nữa</span>." +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>別再玩手機了！</span><br><span class='pinyin-back'>Bié zài wán shǒujī le!</span><span class='vi-back'>(Đừng nghịch điện thoại nữa!)</span>" +
+       "<span class='zh-back'>你已經掉過一次錢包了，別再不小心了！</span><br><span class='pinyin-back'>Nǐ yǐjīng diào guò yí cì qiánbāo le, bié zài bù xiǎoxīn le!</span><span class='vi-back'>(Cậu đã làm rơi ví một lần rồi, đừng bất cẩn nữa!)</span>" +
+       "<span class='zh-back'>你怎麼才坐下，就把手機拿出來玩？別再玩手機了。</span><br><span class='pinyin-back'>Nǐ zěnme cái zuòxià, jiù bǎ shǒujī ná chūlái wán? Bié zài wán shǒujī le.</span><span class='vi-back'>(Sao cậu vừa ngồi xuống đã lôi điện thoại ra chơi thế? Đừng chơi điện thoại nữa.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>NHẤT ĐỊNH SẼ…</div>" +
+       "<div class='zh-front'>會...的</div>" +
+       "<div class='pinyin'>huì... de</div>" +
+       "<div class='desc-front'>" +
+       "<div class='formula-box'>Chủ ngữ + 會 + Động từ/Tính từ + 的</div>" +
+       "Dùng để <span class='hl-mark'>khẳng định chắc chắn một việc gì đó sẽ xảy ra trong tương lai</span>. Chữ <span class='zh-inline'>的</span> ở cuối câu mang ý nghĩa <span class='kw-indigo'>trấn an, đảm bảo với người nghe</span>. Nếu bỏ chữ <span class='zh-inline'>的</span>, câu chỉ còn là một dự đoán thông thường, không có ý trấn an.<br>" +
+       "<div class='note-box'>" +
+       "<span class='kw-teal'>Phủ định:</span> <span class='zh-inline'>不會</span>." +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>你放心，你被老闆罵的事，我不會告訴別人的。</span><br><span class='pinyin-back'>Nǐ fàngxīn, nǐ bèi lǎobǎn mà de shì, wǒ bù huì gàosu biérén de.</span><span class='vi-back'>(Cậu yên tâm, chuyện cậu bị sếp mắng, tớ sẽ không nói với ai đâu.)</span>" +
+       "<span class='zh-back'>放心，爸爸的病會好的。</span><br><span class='pinyin-back'>Fàngxīn, bàba de bìng huì hǎo de.</span><span class='vi-back'>(Yên tâm đi, bệnh của bố sẽ khỏi thôi.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>THÔNG QUA</div>" +
+       "<div class='zh-front'>透過</div>" +
+       "<div class='pinyin'>tòuguò</div>" +
+       "<div class='desc-front'>" +
+       "Đứng trước danh từ hoặc động từ để chỉ <span class='hl-mark'>phương thức, cách thức, hoặc phương tiện để đạt được mục đích</span>." +
+       "<div class='formula-box'>透過 + Danh từ/Cụm động từ, Chủ ngữ + Động từ...</div>" +
+       "<div class='note-box'>" +
+       "<span class='kw-teal'>Phủ định:</span> <span class='zh-inline'>不透過</span>" +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>透過網路，我們能知道世界各地的消息。</span><br><span class='pinyin-back'>Tòuguò wǎnglù, wǒmen néng zhīdào shìjiè gèdì de xiāoxi.</span><span class='vi-back'>(Thông qua mạng internet, chúng ta có thể biết tin tức khắp thế giới.)</span>" +
+       "<span class='zh-back'>學生可以透過參加社團活動認識新朋友。</span><br><span class='pinyin-back'>Xuéshēng kěyǐ tòuguò cānjiā shètuán huódòng rènshi xīn péngyǒu.</span><span class='vi-back'>(Học sinh có thể thông qua việc tham gia hoạt động câu lạc bộ để quen bạn mới.)</span>" +
+       "<span class='zh-back'>你不透過長時間的練習是學不會的。</span><br><span class='pinyin-back'>Nǐ bù tòuguò cháng shíjiān de liànxí shì xué bù huì de.</span><span class='vi-back'>(Cậu không thông qua luyện tập lâu dài thì sẽ không học được đâu.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>VỪA MỚI… ĐÃ…</div>" +
+       "<div class='zh-front'>才...就...</div>" +
+       "<div class='pinyin'>cái... jiù...</div>" +
+       "<div class='desc-front'>" +
+       "Diễn tả <span class='hl-mark'>một sự việc xảy ra quá nhanh, quá sớm so với sự việc trước đó</span>.<br>" +
+       "Thường mang theo cảm xúc <span class='kw-indigo'>bất ngờ, không hài lòng hoặc tiếc nuối</span> của người nói.<br>" +
+       "<div class='note-box'>" +
+       "<span class='kw-teal'>Phân biệt</span><br>" +
+       "• <span class='zh-inline'>剛...就...</span> chỉ mang tính <span class='kw-indigo'>khách quan, trần thuật thời gian</span>.<br>" +
+       "• <span class='zh-inline'>才...就...</span> mang sắc thái <span class='kw-indigo'>chủ quan, nhấn mạnh sự nhanh chóng bất ngờ hoặc phàn nàn</span>." +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>蛋糕才拿來，就被大家吃完了。</span><br><span class='pinyin-back'>Dàngāo cái nálái, jiù bèi dàjiā chī wán le.</span><span class='vi-back'>(Bánh kem vừa mới mang tới, đã bị mọi người ăn hết rồi.)</span>" +
+       "<span class='zh-back'>那個學生才學了半年的中文，中文就說得很好。</span><br><span class='pinyin-back'>Nàge xuésheng cái xué le bàn nián de Zhōngwén, Zhōngwén jiù shuō de hěn hǎo.</span><span class='vi-back'>(Cậu học sinh đó mới học tiếng Trung nửa năm, đã nói rất giỏi rồi.)</span>" +
+       "<span class='zh-back'>馬丁學太極拳才學了三天，就學不下去了。</span><br><span class='pinyin-back'>Mǎdīng xué tàijíquán cái xué le sān tiān, jiù xué bù xiàqù le.</span><span class='vi-back'>(Martin mới học Thái Cực Quyền được 3 ngày, đã không học nổi nữa rồi.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>MỖI, CỨ</div>" +
+       "<div class='zh-front'>每</div>" +
+       "<div class='pinyin'>měi</div>" +
+       "<div class='desc-front'>" +
+       "<div class='formula-box'>(Chủ ngữ) + 每 + Thời gian + (就/才) + Động từ + (Số lần)</div>" +
+       "Diễn tả <span class='hl-mark'>một hành động xảy ra bao nhiêu lần trong khoảng thời gian đó</span>.<br>" +
+       "<div class='note-box'>" +
+       "• Trong khẩu ngữ, chữ <span class='zh-inline'>每</span> có thể được lược bỏ.<br>" +
+       "• Dùng <span class='zh-inline'>就</span> thì nhấn mạnh <span class='kw-indigo'>tần suất cao hơn mong đợi</span>.<br>" +
+       "• Dùng <span class='zh-inline'>才</span> thì nhấn mạnh <span class='kw-indigo'>tần suất thấp hơn mong đợi</span>." +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>我們三天考一次試。</span><br><span class='pinyin-back'>Wǒmen sān tiān kǎo yí cì shì.</span><span class='vi-back'>(Ba ngày chúng tôi kiểm tra một lần.)</span>" +
+       "<span class='zh-back'>馬丁每三天就去一次健身房。</span><br><span class='pinyin-back'>Mǎdīng měi sān tiān jiù qù yí cì jiànshēnfáng.</span><span class='vi-back'>(Martin cứ ba ngày lại đi phòng gym một lần.)</span>" +
+       "<span class='zh-back'>我們常考試，每三天就考一次試。</span><br><span class='pinyin-back'>Wǒmen cháng kǎoshì, měi sān tiān jiù kǎo yí cì shì.</span><span class='vi-back'>(Chúng tớ kiểm tra thường xuyên lắm, cứ ba ngày thi một lần.)</span>" +
+       "<span class='zh-back'>他每星期去三次圖書館。</span><br><span class='pinyin-back'>Tā měi xīngqī qù sān cì túshūguǎn.</span><span class='vi-back'>(Mỗi tuần cậu ấy đi thư viện ba lần.)</span>" +
+       "</div>"
+  },
+  {
+    f: "<div class='zh-front'>CHỈ CÓ… MỚI…</div>" +
+       "<div class='zh-front'>只有...，才...</div>" +
+       "<div class='pinyin'>zhǐyǒu..., cái...</div>" +
+       "<div class='desc-front'>" +
+       "Diễn tả <span class='hl-mark'>một điều kiện duy nhất</span>.<br>" +
+       "<div class='note-box'>" +
+       "<span class='kw-teal'>Phân biệt</span><br>" +
+       "• <span class='zh-inline'>只有...才...</span> (chỉ có… mới…) mang ý nghĩa <span class='kw-indigo'>điều kiện này rất khó thực hiện, là điều kiện duy nhất (không có cách nào khác)</span>.<br>" +
+       "• <span class='zh-inline'>只要...就...</span> (chỉ cần… là…) mang ý nghĩa <span class='kw-indigo'>điều kiện rất dễ thực hiện, chỉ cần thế là đủ</span>." +
+       "</div>" +
+       "</div>",
+    b: "<div class='desc' style='line-height:1.5;'>" +
+       "<span class='zh-back'>只有懂法文，才能到那家公司工作。</span><br><span class='pinyin-back'>Zhǐyǒu dǒng Fǎwén, cái néng dào nà jiā gōngsī gōngzuò.</span><span class='vi-back'>(Chỉ có hiểu tiếng Pháp, thì mới có thể làm việc ở công ty đó.)</span>" +
+       "<span class='zh-back'>學中文不容易，只有多練習，才學得好。</span><br><span class='pinyin-back'>Xué Zhōngwén bù róngyì, zhǐyǒu duō liànxí, cái xué de hǎo.</span><span class='vi-back'>(Học tiếng Trung không dễ, chỉ có luyện tập nhiều, thì mới học tốt được.)</span>" +
+       "<span class='zh-back'>差不多每天都可以丟垃圾，可是只有星期三，才回收紙杯。</span><br><span class='pinyin-back'>Chàbuduō měi tiān dōu kěyǐ diū lèsè, kěshì zhǐyǒu xīngqīsān, cái huíshōu zhǐbēi.</span><span class='vi-back'>(Gần như ngày nào cũng có thể vứt rác, nhưng chỉ có thứ Tư, thì mới thu hồi cốc giấy.)</span>" +
+       "</div>"
+  }
+];
+
+let idx = 0;
+
+function render() {
+  document.getElementById('frontFace').innerHTML = cards[idx].f;
+  document.getElementById('backFace').innerHTML = cards[idx].b;
+  document.getElementById('progress').innerText = `Thẻ ${idx + 1} / ${cards.length}`;
+}
+
+function flipCard() {
+  document.getElementById('card').classList.toggle('flipped');
+}
+
+function nextCard() {
+  idx = (idx + 1) % cards.length;
+  document.getElementById('card').classList.remove('flipped');
+  render();
+}
+
+function prevCard() {
+  idx = (idx - 1 + cards.length) % cards.length;
+  document.getElementById('card').classList.remove('flipped');
+  render();
+}
+
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+    nextCard();
+    event.preventDefault();
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+    prevCard();
+    event.preventDefault();
+  } else if (event.key === ' ' || event.key === 'Enter') {
+    flipCard();
+    event.preventDefault();
+  }
+});
+
+render();
+</script>
+</body>
+</html>

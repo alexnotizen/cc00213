@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BÀI 13 - BÀI KHÓA</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial,"Microsoft YaHei",sans-serif;
+  background:linear-gradient(135deg,#eef4ff,#f9fbff);
+  display:flex; justify-content:center; color:#202124;
+}
+.app{width:min(900px,96vw); padding:20px 0 30px}
+h1{text-align:center;margin:0 0 6px;font-size:32px}
+.subtitle{text-align:center;color:#666;margin-bottom:14px;font-size:18px}
+.progress{text-align:center;font-size:18px;color:#666;margin-bottom:12px}
+.card-wrap{perspective:1200px; cursor:pointer}
+.card{
+  width:100%; height:562.5px; position:relative; transform-style:preserve-3d;
+  transition:transform .55s ease;
+}
+.card.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:24px; background:white; box-shadow:0 12px 35px rgba(30,60,100,.15);
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:32px 36px; border:1px solid #e6eaf0; overflow:hidden;
+}
+.back{transform:rotateY(180deg)}
+
+.card-content {
+  flex: 1;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 8px;
+}
+
+.context-title {
+  font-weight: bold;
+  margin-bottom: 20px;
+  font-size: 22px;
+  color: #2c3e50;
+  line-height: 1.5;
+  border-bottom: 2px solid #edf2f7;
+  padding-bottom: 12px;
+}
+.dialogue-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dialogue-table td {
+  vertical-align: top;
+  padding: 10px 0;
+}
+.speaker-col {
+  width: 140px;
+  color: #000000;
+  font-weight: bold;
+  font-size: 24px;
+  white-space: nowrap;
+}
+.speaker-col-front {
+  width: 140px;
+  color: #718096;
+  font-weight: bold;
+  font-size: 40.5px;
+  white-space: nowrap;
+}
+.speech-col {
+  color: #e53e3e;
+  font-weight: bold;
+  font-size: 40.5px;
+  line-height: 1.5;
+}
+.speech-col-back {
+  color: #e53e3e;
+  font-weight: bold;
+  font-size: 27px;
+  line-height: 1.5;
+}
+.pinyin-block {
+  color: #718096;
+  font-weight: bold;
+  font-size: 22px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+  display: block;
+}
+.meaning-text {
+  font-size: 21px;
+  color: #4b5563;
+  font-weight: normal;
+  margin-top: 4px;
+}
+
+.controls{display:flex;gap:16px;justify-content:center;margin-top:22px}
+button{
+  border:0;border-radius:14px;padding:16px 26px;font-size:20px;
+  cursor:pointer;background:#e9eef7;color:#233044;
+}
+button.primary{background:#2563eb;color:white}
+button:hover{filter:brightness(.97)}
+.extra{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.shuffle{background:#e9f8ef}
+
+@media(max-width:600px){
+ .app{padding-top:16px}.card{height:585px}
+ .face{padding:22px 20px}
+ .context-title{font-size:18px; margin-bottom:14px}
+ .speaker-col{width:100px; font-size:18px}
+ .speaker-col-front{width:100px; font-size:30px}
+ .speech-col{font-size:30px}
+ .speech-col-back{font-size:20px}
+ .pinyin-block{font-size:17px;}
+ .meaning-text{font-size:16px}
+ .controls button{padding:12px 16px; font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🇨🇳 BÀI 13 – BÀI KHÓA</h1>
+
+  <div class="progress" id="progress"></div>
+
+  <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+    <div class="card" id="card">
+      <div class="face front">
+        <div class="card-content" id="frontContent"></div>
+      </div>
+      <div class="face back">
+        <div class="card-content" id="backContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="event.stopPropagation();prevCard()">← Trước</button>
+    <button class="primary" onclick="event.stopPropagation();flipCard()">Lật thẻ</button>
+    <button onclick="event.stopPropagation();nextCard()">Tiếp →</button>
+  </div>
+  <div class="extra">
+    <button class="shuffle" onclick="event.stopPropagation();shuffleCards()">🔀 Trộn thẻ</button>
+  </div>
+</div>
+
+<script>
+const originalCards = [
+  {
+    "frontContext": "BÀI KHÓA 1: Mất điện thoại",
+    "frontLines": [
+      { "speaker": "愛麗:", "speech": "怎麼了？在找什麼？" },
+      { "speaker": "馬丁:", "speech": "找我的手機，我怎麼找都找不到。" },
+      { "speaker": "愛麗:", "speech": "我早上還看到你在餐廳低頭玩手機，你是不是在餐廳掉的？" },
+      { "speaker": "馬丁:", "speech": "不是，我離開餐廳後，還給義大利朋友傳過簡訊。" },
+      { "speaker": "愛麗:", "speech": "是不是被誰拿走了？要是有人撿到了，看見你的手機那麼新，功能又好，就留下自己用了。" },
+      { "speaker": "馬丁:", "speech": "我就怕是這樣，這已經是我掉的第三支手機了。" },
+      { "speaker": "愛麗:", "speech": "你的手機是你女朋友送的禮物？這樣會讓她生氣吧！" },
+      { "speaker": "馬丁:", "speech": "是啊！她還叫我別再掉手機了。要是被她知道了，一定會罵我的。" },
+      { "speaker": "愛麗:", "speech": "你是什麼時候發現手機不見的？" },
+      { "speaker": "馬丁:", "speech": "我剛剛想上網，才發現不見的。" },
+      { "speaker": "愛麗:", "speech": "你傳完簡訊後，還去了什麼地方？" },
+      { "speaker": "馬丁:", "speech": "我先去健身房做運動，然後去圖書館做功課。" },
+      { "speaker": "愛麗:", "speech": "你去圖書館找過了嗎？" },
+      { "speaker": "馬丁:", "speech": "到處都找過了，還是找不到。怎麼辦？我女朋友不會讓我再買新手機的。" },
+      { "speaker": "愛麗:", "speech": "那健身房呢？" },
+      { "speaker": "馬丁:", "speech": "我在健身房沒用手機。啊！我想起來了！" },
+      { "speaker": "愛麗:", "speech": "想起來啦？放在什麼地方了？" },
+      { "speaker": "馬丁:", "speech": "剛剛我在查回國的班機資料，正要訂位的時候，手機沒電了。所以我去健身房的時候，放在那裡充電。" },
+      { "speaker": "愛麗:", "speech": "你怎麼這麼糊塗，趕快回去拿吧！" },
+      { "speaker": "馬丁:", "speech": "那我先走了！你別告訴我女朋友喔！" }
+    ],
+    "backLines": [
+      { "speaker": "愛麗:", "speech": "怎麼了？在找什麼？", "pinyin": "Zěnme le? Zài zhǎo shénme?", "meaning": "Sao vậy? Đang tìm gì thế?" },
+      { "speaker": "馬丁:", "speech": "找我的手機，我怎麼找都找不到。", "pinyin": "Zhǎo wǒ de shǒujī, wǒ zěnme zhǎo dōu zhǎo bù dào.", "meaning": "Tìm điện thoại của tôi, tôi tìm kiểu gì cũng không thấy." },
+      { "speaker": "愛麗:", "speech": "我早上還看到你在餐廳低頭玩手機，你是不是在餐廳掉的？", "pinyin": "Wǒ zǎoshang hái kàndào nǐ zài cāntīng dītóu wán shǒujī, nǐ shì bù shì zài cāntīng diào de?", "meaning": "Sáng nay tôi còn thấy anh ở nhà hàng cúi đầu nghịch điện thoại, có phải anh làm rơi ở nhà hàng không?" },
+      { "speaker": "馬丁:", "speech": "不是，我離開餐廳後，還給義大利朋友傳過簡訊。", "pinyin": "Bù shì, wǒ líkāi cāntīng hòu, hái gěi Yìdàlì péngyǒu chuánguò jiǎnxùn.", "meaning": "Không phải, sau khi rời nhà hàng, tôi còn gửi tin nhắn cho bạn người Ý." },
+      { "speaker": "愛麗:", "speech": "是不是被誰拿走了？要是有人撿到了，看見你的手機那麼新，功能又好，就留下自己用了。", "pinyin": "Shì bù shì bèi shéi názǒu le? Yàoshì yǒu rén jiǎndào le, kànjiàn nǐ de shǒujī nàme xīn, gōngnéng yòu hǎo, jiù liúxià zìjǐ yòng le.", "meaning": "Có phải bị ai lấy mất rồi không? Nếu có người nhặt được, thấy điện thoại anh mới như vậy, chức năng lại tốt, thì giữ lại dùng luôn." },
+      { "speaker": "馬丁:", "speech": "我就怕是這樣，這已經是我掉的第三支手機了。", "pinyin": "Wǒ jiù pà shì zhèyàng, zhè yǐjīng shì wǒ diào de dì sān zhī shǒujī le.", "meaning": "Tôi chỉ sợ là như vậy, đây đã là chiếc điện thoại thứ ba tôi làm mất rồi." },
+      { "speaker": "愛麗:", "speech": "你的手機是你女朋友送的禮物？這樣會讓她生氣吧！", "pinyin": "Nǐ de shǒujī shì nǐ nǚpéngyǒu sòng de lǐwù? Zhèyàng huì ràng tā shēngqì ba!", "meaning": "Điện thoại của anh là quà bạn gái tặng à? Như vậy sẽ khiến cô ấy giận đấy!" },
+      { "speaker": "馬丁:", "speech": "是啊！她還叫我別再掉手機了。要是被她知道了，一定會罵我的。", "pinyin": "Shì a! Tā hái jiào wǒ bié zài diào shǒujī le. Yàoshì bèi tā zhīdào le, yīdìng huì mà wǒ de.", "meaning": "Đúng vậy! Cô ấy còn bảo tôi đừng làm mất điện thoại nữa. Nếu bị cô ấy biết, nhất định sẽ mắng tôi." },
+      { "speaker": "愛麗:", "speech": "你是什麼時候發現手機不見的？", "pinyin": "Nǐ shì shénme shíhòu fāxiàn shǒujī bùjiàn de?", "meaning": "Anh phát hiện mất điện thoại từ khi nào?" },
+      { "speaker": "馬丁:", "speech": "我剛剛想上網，才發現不見的。", "pinyin": "Wǒ gānggāng xiǎng shàngwǎng, cái fāxiàn bùjiàn de.", "meaning": "Lúc nãy tôi định lên mạng, mới phát hiện là mất rồi." },
+      { "speaker": "愛麗:", "speech": "你傳完簡訊後，還去了什麼地方？", "pinyin": "Nǐ chuánwán jiǎnxùn hòu, hái qù le shénme dìfāng?", "meaning": "Sau khi gửi tin nhắn xong, anh còn đi những đâu?" },
+      { "speaker": "馬丁:", "speech": "我先去健身房做運動，然後去圖書館做功課。", "pinyin": "Wǒ xiān qù jiànshēnfáng zuò yùndòng, ránhòu qù túshūguǎn zuò gōngkè.", "meaning": "Tôi đi phòng gym tập thể dục trước, sau đó đến thư viện làm bài." },
+      { "speaker": "愛麗:", "speech": "你去圖書館找過了嗎？", "pinyin": "Nǐ qù túshūguǎn zhǎoguò le ma?", "meaning": "Anh đã tìm ở thư viện chưa?" },
+      { "speaker": "馬丁:", "speech": "到處都找過了，還是找不到。怎麼辦？我女朋友不會讓我再買新手機的。", "pinyin": "Dàochù dōu zhǎoguò le, háishì zhǎo bù dào. Zěnme bàn? Wǒ nǚpéngyǒu bù huì ràng wǒ zài mǎi xīn shǒujī de.", "meaning": "Tôi đã tìm khắp nơi rồi, vẫn không thấy. Làm sao bây giờ? Bạn gái tôi sẽ không cho tôi mua điện thoại mới nữa đâu." },
+      { "speaker": "愛麗:", "speech": "那健身房呢？", "pinyin": "Nà jiànshēnfáng ne?", "meaning": "Thế còn phòng gym thì sao?" },
+      { "speaker": "馬丁:", "speech": "我在健身房沒用手機。啊！我想起來了！", "pinyin": "Wǒ zài jiànshēnfáng méi yòng shǒujī. A! Wǒ xiǎng qǐlái le!", "meaning": "Ở phòng gym tôi không dùng điện thoại. À! Tôi nhớ ra rồi!" },
+      { "speaker": "愛麗:", "speech": "想起來啦？放在什麼地方了？", "pinyin": "Xiǎng qǐlái la? Fàng zài shénme dìfāng le?", "meaning": "Nhớ ra rồi à? Để ở đâu rồi?" },
+      { "speaker": "馬丁:", "speech": "剛剛我在查回國的班機資料，正要訂位的時候，手機沒電了。所以我去健身房的時候，放在那裡充電。", "pinyin": "Gānggāng wǒ zài chá huíguó de bānjī zīliào, zhèngyào dìngwèi de shíhòu, shǒujī méi diàn le. Suǒyǐ wǒ qù jiànshēnfáng de shíhòu, fàng zài nàlǐ chōngdiàn.", "meaning": "Lúc nãy tôi đang tra thông tin chuyến bay về nước, đúng lúc định đặt chỗ thì điện thoại hết pin. Nên khi đến phòng gym, tôi để ở đó sạc pin." },
+      { "speaker": "愛麗:", "speech": "你怎麼這麼糊塗，趕快回去拿吧！", "pinyin": "Nǐ zěnme zhème hútú, gǎnkuài huíqù ná ba!", "meaning": "Sao anh lại hồ đồ như vậy, mau quay lại lấy đi!" },
+      { "speaker": "馬丁:", "speech": "那我先走了！你別告訴我女朋友喔！", "pinyin": "Nà wǒ xiān zǒu le! Nǐ bié gàosù wǒ nǚpéngyǒu o!", "meaning": "Vậy tôi đi trước đây! Cậu đừng nói với bạn gái tôi nhé!" }
+    ]
+  },
+  {
+    "frontContext": "BÀI KHÓA 2: Mạng Internet trong đời sống hôm nay",
+    "frontLines": [
+      { "speaker": "旁白:", "speech": "現代人的生活已經離不開網路了，生活裡有很多事，比方說買東西、查資料、下載音樂，只要上網，就能做到。" },
+      { "speaker": "旁白:", "speech": "住在不同國家的人，也能天天用網路聊天。要是哪裡發生了事情，這些消息，都能透過網路，馬上傳到世界每一個地方，讓大家知道第一手資料。" },
+      { "speaker": "旁白:", "speech": "網路替我們節省了時間，還把世界變小了。" },
+      { "speaker": "旁白:", "speech": "雖然網路讓我們的生活變得更便利，但是也有一些問題。" },
+      { "speaker": "旁白:", "speech": "很多人每天早上才起床，就急著上網。每五分鐘就要檢查一次郵件，一有新消息、新照片就立刻上傳。" },
+      { "speaker": "旁白:", "speech": "他們什麼時候都在上網，好像只有睡覺的時候，才離開網路。" },
+      { "speaker": "旁白:", "speech": "在網路上花太多時間，讓很多人的生活變得不太正常了。" },
+      { "speaker": "旁白:", "speech": "網路太方便了，讓大家已經習慣透過網路跟朋友打招呼、聊天、談事情，但是不想跟人面對面地說話，人跟人的關係好像越來越遠了。" },
+      { "speaker": "旁白:", "speech": "我們應該想一想，怎麼好好地利用網路，才不會影響人跟人的關係。" }
+    ],
+    "backLines": [
+      { "speaker": "旁白:", "speech": "現代人的生活已經離不開網路了，生活裡有很多事，比方說買東西、查資料、下載音樂，只要上網，就能做到。", "pinyin": "Xiàndài rén de shēnghuó yǐjīng lí bù kāi wǎnglù le, shēnghuó lǐ yǒu hěn duō shì, bǐfāng shuō mǎi dōngxī, chá zīliào, xiàzài yīnyuè, zhǐyào shàngwǎng, jiù néng zuòdào.", "meaning": "Đời sống của người hiện đại đã không thể rời xa internet nữa, trong cuộc sống có rất nhiều việc, ví dụ như mua đồ, tra tài liệu, tải nhạc, chỉ cần lên mạng là có thể làm được." },
+      { "speaker": "旁白:", "speech": "住在不同國家的人，也能天天用網路聊天。要是哪裡發生了事情，這些消息，都能透過網路，馬上傳到世界每一個地方，讓大家知道第一手資料。", "pinyin": "Zhù zài bùtóng guójiā de rén, yě néng tiāntiān yòng wǎnglù liáotiān. Yàoshì nǎlǐ fāshēng le shìqíng, zhèxiē xiāoxí, dōu néng tòuguò wǎnglù, mǎshàng chuán dào shìjiè měi yīgè dìfāng, ràng dàjiā zhīdào dìyīshǒu zīliào.", "meaning": "Người sống ở các quốc gia khác nhau cũng có thể trò chuyện bằng internet mỗi ngày. Nếu ở đâu xảy ra chuyện gì, những tin tức đó đều có thể thông qua internet truyền ngay đến mọi nơi trên thế giới, để mọi người biết thông tin đầu tiên." },
+      { "speaker": "旁白:", "speech": "網路替我們節省了時間，還把世界變小了。", "pinyin": "Wǎnglù tì wǒmen jiéshěng le shíjiān, hái bǎ shìjiè biàn xiǎo le.", "meaning": "Internet giúp chúng ta tiết kiệm thời gian, còn làm thế giới trở nên nhỏ bé hơn." },
+      { "speaker": "旁白:", "speech": "雖然網路讓我們的生活變得更便利，但是也有一些問題。", "pinyin": "Suīrán wǎnglù ràng wǒmen de shēnghuó biàn de gèng biànlì, dànshì yě yǒu yīxiē wèntí.", "meaning": "Tuy internet làm cho cuộc sống của chúng ta trở nên tiện lợi hơn, nhưng cũng có một số vấn đề." },
+      { "speaker": "旁白:", "speech": "很多人每天早上才起床，就急著上網。每五分鐘就要檢查一次郵件，一有新消息、新照片就立刻上傳。", "pinyin": "Hěn duō rén měitiān zǎoshang cái qǐchuáng, jiù jízhe shàngwǎng. Měi wǔ fēnzhōng jiù yào jiǎnchá yīcì yóujiàn, yī yǒu xīn xiāoxí, xīn zhàopiàn jiù lìkè shàngchuán.", "meaning": "Nhiều người mỗi sáng vừa mới ngủ dậy là đã vội vàng lên mạng. Cứ năm phút lại phải kiểm tra email một lần, hễ có tin mới, ảnh mới là lập tức đăng lên." },
+      { "speaker": "旁白:", "speech": "他們什麼時候都在上網，好像只有睡覺的時候，才離開網路。", "pinyin": "Tāmen shénme shíhòu dōu zài shàngwǎng, hǎoxiàng zhǐyǒu shuìjiào de shíhòu, cái líkāi wǎnglù.", "meaning": "Họ lúc nào cũng lên mạng, dường như chỉ khi ngủ mới rời xa internet." },
+      { "speaker": "旁白:", "speech": "在網路上花太多時間，讓很多人的生活變得不太正常了。", "pinyin": "Zài wǎnglù shàng huā tài duō shíjiān, ràng hěn duō rén de shēnghuó biàn de bù tài zhèngcháng le.", "meaning": "Dành quá nhiều thời gian trên mạng đã khiến cuộc sống của nhiều người trở nên không được bình thường lắm." },
+      { "speaker": "旁白:", "speech": "網路太方便了，讓大家已經習慣透過網路跟朋友打招呼、聊天、談事情，但是不想跟人面對面地說話，人跟人的關係好像越來越遠了。", "pinyin": "Wǎnglù tài fāngbiàn le, ràng dàjiā yǐjīng xíguàn tòuguò wǎnglù gēn péngyǒu dǎ zhāohū, liáotiān, tán shìqíng, dànshì bù xiǎng gēn rén miàn duì miàn de shuōhuà, rén gēn rén de guānxì hǎoxiàng yuè lái yuè yuǎn le.", "meaning": "Internet quá tiện lợi, khiến mọi người đã quen thông qua internet để chào hỏi, trò chuyện, bàn công việc với bạn bè, nhưng lại không muốn nói chuyện trực tiếp mặt đối mặt, quan hệ giữa người với người dường như ngày càng xa cách." },
+      { "speaker": "旁白:", "speech": "我們應該想一想，怎麼好好地利用網路，才不會影響人跟人的關係。", "pinyin": "Wǒmen yīnggāi xiǎng yī xiǎng, zěnme hǎohǎo de lìyòng wǎnglù, cái bù huì yǐngxiǎng rén gēn rén de guānxì.", "meaning": "Chúng ta nên suy nghĩ xem làm thế nào để sử dụng internet một cách hợp lý, thì mới không ảnh hưởng đến quan hệ giữa người với người." }
+    ]
+  }
+];
+
+let cards = [...originalCards];
+let index = 0;
+let flipped = false;
+
+function render(){
+  const c = cards[index];
+  
+  let frontHtml = `<div class="context-title">${c.frontContext}</div><table class="dialogue-table">`;
+  c.frontLines.forEach(line => {
+    frontHtml += `
+      <tr>
+        <td class="speaker-col-front">${line.speaker}</td>
+        <td class="speech-col">${line.speech}</td>
+      </tr>`;
+  });
+  frontHtml += `</table>`;
+  document.getElementById('frontContent').innerHTML = frontHtml;
+
+  let backHtml = `<div class="context-title">${c.frontContext}</div><table class="dialogue-table">`;
+  c.backLines.forEach(line => {
+    backHtml += `
+      <tr>
+        <td class="speaker-col">${line.speaker}</td>
+        <td class="speech-col-back">
+          ${line.speech}
+          <div class="pinyin-block">${line.pinyin}</div>
+          <div class="meaning-text">${line.meaning}</div>
+        </td>
+      </tr>`;
+  });
+  backHtml += `</table>`;
+  document.getElementById('backContent').innerHTML = backHtml;
+
+  document.getElementById('progress').textContent = `Thẻ ${index+1} / ${cards.length}`;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+}
+
+function flipCard(){
+  flipped = !flipped;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+}
+
+function nextCard(){
+  index = (index + 1) % cards.length;
+  flipped = false; render();
+}
+
+function prevCard(){
+  index = (index - 1 + cards.length) % cards.length;
+  flipped = false; render();
+}
+
+function shuffleCards(){
+  for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  index=0; flipped=false; render();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') nextCard();
+  else if(e.key==='ArrowLeft') prevCard();
+  else if(e.key===' ' || e.key==='Enter'){
+    e.preventDefault();
+    flipCard();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
